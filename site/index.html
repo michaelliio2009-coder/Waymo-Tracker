@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Waymo Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Waymo Tracker</h1>
+      <p>Fleet footprint &amp; regulatory status, built from public sources only (CPUC, CA DMV, NHTSA, SEC, Waymo press). See README for source list and caveats.</p>
+    </header>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="value" id="kpi-areas">—</div><div class="label">Service areas tracked</div></div>
+      <div class="kpi"><div class="value" id="kpi-commercial">—</div><div class="label">Commercial driverless metros</div></div>
+      <div class="kpi"><div class="value" id="kpi-filings">—</div><div class="label">Regulatory filings tracked</div></div>
+      <div class="kpi"><div class="value" id="kpi-incidents">—</div><div class="label">NHTSA-reported incidents</div></div>
+    </div>
+
+    <section>
+      <h2>Service areas</h2>
+      <p class="subtitle">Hand-curated — confirm anything marked "check source" before citing.</p>
+      <table>
+        <thead><tr><th>State</th><th>Metro</th><th>Status</th><th></th><th></th></tr></thead>
+        <tbody id="service-areas-body"></tbody>
+      </table>
+      <div class="empty-state" id="service-areas-empty" style="display:none">No data — check data/service_areas.json.</div>
+    </section>
+
+    <section>
+      <h2>Regulatory filings</h2>
+      <p class="subtitle">CPUC, CA DMV, TxDMV, and federal (NHTSA) filings relevant to Waymo.</p>
+      <table>
+        <thead><tr><th>Jurisdiction</th><th>Agency</th><th>Subject</th><th></th><th></th></tr></thead>
+        <tbody id="regulatory-body"></tbody>
+      </table>
+      <div class="empty-state" id="regulatory-empty" style="display:none">No data — check data/regulatory_filings.json.</div>
+    </section>
+
+    <section>
+      <h2>NHTSA-reported incidents by state</h2>
+      <p class="subtitle" id="nhtsa-meta">Loading…</p>
+      <div id="nhtsa-bars"></div>
+      <div class="source-note">Source: NHTSA Standing General Order (SGO 2021-01) ADS crash reporting — federally mandated, all manufacturers. Run <code>scripts/collect_nhtsa.py</code> to refresh.</div>
+    </section>
+
+    <section>
+      <h2>SEC filings mentioning Waymo</h2>
+      <p class="subtitle" id="sec-meta">Loading…</p>
+      <table>
+        <thead><tr><th>Filed</th><th>Form</th><th>Entity</th></tr></thead>
+        <tbody id="sec-body"></tbody>
+      </table>
+      <div class="empty-state" id="sec-empty" style="display:none">No data yet — run <code>scripts/collect_sec_edgar.py</code> to populate this.</div>
+    </section>
+
+    <section>
+      <h2>Raw permit-page scrapes</h2>
+      <p class="subtitle">Best-effort scrapes of CA DMV / CPUC public permit pages — brittle by nature, check counts below.</p>
+      <p class="source-note" id="dmv-meta">Loading…</p>
+      <p class="source-note" id="cpuc-meta">Loading…</p>
+    </section>
+
+    <footer>Data from public sources only. Not investment advice — verify anything flagged "check source" before relying on it.</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

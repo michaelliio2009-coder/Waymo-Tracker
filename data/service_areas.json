@@ -1,0 +1,60 @@
+{
+  "_note": "Hand-curated, not scraped — the underlying source pages don't expose this as structured data. 'verified': false means: confirm current status/date against source_url before treating as fact. Update this file by hand as launches/status changes are confirmed.",
+  "_last_reviewed": null,
+  "areas": [
+    {
+      "state": "AZ",
+      "metro": "Phoenix (incl. Tempe, Chandler, Scottsdale, Mesa)",
+      "status": "commercial_driverless",
+      "launch_date": null,
+      "source_url": "https://waymo.com/blog/",
+      "verified": false,
+      "notes": "Waymo's original commercial (driverless, fared) deployment market. Confirm current boundary/status."
+    },
+    {
+      "state": "CA",
+      "metro": "San Francisco / Peninsula",
+      "status": "commercial_driverless",
+      "launch_date": null,
+      "source_url": "https://www.cpuc.ca.gov/regulatory-services/licensing/transportation-licensing-and-analysis-branch/autonomous-vehicle-programs",
+      "verified": false,
+      "notes": "CPUC driverless deployment permit required. Cross-check CPUC permits-issued page for exact authorization date/scope."
+    },
+    {
+      "state": "CA",
+      "metro": "Los Angeles",
+      "status": "commercial_driverless",
+      "launch_date": null,
+      "source_url": "https://waymo.com/blog/",
+      "verified": false,
+      "notes": "Confirm current status against CPUC permit and Waymo blog."
+    },
+    {
+      "state": "TX",
+      "metro": "Austin",
+      "status": "commercial_driverless",
+      "launch_date": null,
+      "source_url": "https://www.txdmv.gov/AVprogram",
+      "verified": false,
+      "notes": "Texas's statewide AV authorization program is new (2025 law, effective ~2026) — confirm Waymo's registration status there."
+    },
+    {
+      "state": "GA",
+      "metro": "Atlanta",
+      "status": "announced_or_expanding",
+      "launch_date": null,
+      "source_url": "https://waymo.com/blog/",
+      "verified": false,
+      "notes": "Announced expansion market as of prior research; confirm current operational status."
+    },
+    {
+      "state": "AZ",
+      "metro": "Arizona (statewide regulatory note)",
+      "status": "regulatory_context",
+      "launch_date": null,
+      "source_url": "https://azdot.gov/autonomous-vehicles-testing-and-operating-without-driver",
+      "verified": true,
+      "notes": "Arizona uses light-touch self-certification (2018 Governor's EO) — no recurring public permit-holder dataset comparable to CA/TX. Tracked as a static regulatory note, not a data feed."
+    }
+  ]
+}
