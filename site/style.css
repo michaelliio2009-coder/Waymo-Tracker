@@ -171,6 +171,98 @@ a:hover { text-decoration: underline; }
   padding: 12px 0;
 }
 
+.chart-block {
+  margin-bottom: 22px;
+}
+
+.chart-block:last-of-type {
+  margin-bottom: 0;
+}
+
+.chart-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chart-unit {
+  font-weight: 400;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.chart-meta {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  margin: 2px 0 10px;
+}
+
+.chart-wrap {
+  position: relative;
+}
+
+.chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.chart-grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-area {
+  fill: var(--accent-soft);
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-endpoint {
+  fill: var(--accent);
+}
+
+.chart-crosshair {
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+}
+
+.chart-hover-dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.76rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  transform: translate(-50%, -130%);
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.chart-hit-layer {
+  fill: transparent;
+}
+
 .source-note {
   color: var(--text-dim);
   font-size: 0.76rem;

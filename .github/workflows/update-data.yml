@@ -29,6 +29,11 @@ jobs:
         run: python collect_nhtsa.py
         continue-on-error: true
 
+      - name: Collect CA driverless miles (OWID/CPUC monthly series)
+        working-directory: scripts
+        run: python collect_owid_miles.py
+        continue-on-error: true
+
       - name: Collect SEC EDGAR mentions
         working-directory: scripts
         run: python collect_sec_edgar.py

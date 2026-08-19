@@ -14,8 +14,12 @@ data and SEC filings.
 2. **Regulatory filings** — CPUC (California) permits and quarterly operating reports,
    CA DMV testing/deployment permits, Texas's new statewide AV authorization program.
 3. **Federal safety data** — NHTSA's Standing General Order (SGO) crash-reporting
-   dataset, filtered to Waymo-reported incidents.
+   dataset, filtered to Waymo-reported incidents, bucketed by month.
 4. **SEC disclosures** — Waymo-related mentions in Alphabet's 10-K/10-Q filings.
+5. **Trends (time series)** — monthly CA driverless-taxi passenger-miles (via Our
+   World in Data's CPUC-sourced series) and monthly NHTSA incident counts. These
+   are the two sources in this project with genuine month-over-month cadence;
+   everything else above is a point-in-time status.
 
 ## Data sources (all public, no auth required)
 
@@ -29,6 +33,7 @@ data and SEC filings.
 | Arizona (ADOT / ACC) | Light-touch self-certification, no recurring public dataset | — | N/A — tracked as a static note |
 | [Waymo Waypoint blog](https://waymo.com/blog/) | City launches, milestones, safety-hub metrics | HTML/RSS | Frequent |
 | [Wikipedia — Waymo](https://en.wikipedia.org/wiki/Waymo) | Cross-checked deployment timeline | HTML | Variable — used as a backstop, not primary |
+| [OWID: driverless taxi miles](https://ourworldindata.org/grapher/passenger-miles-traveled-self-driving-taxis) | Monthly CA passenger-miles, sourced from CPUC filings (Waymo-only since Oct 2023) | CSV, direct download | Monthly |
 
 CPUC/DMV pages are PDF-heavy and their page structure has shifted before — the
 scrapers in `scripts/` are best-effort and may need occasional fixes. `data/*.json`
@@ -52,6 +57,7 @@ python scripts/collect_nhtsa.py       # pulls + filters the NHTSA SGO CSV
 python scripts/collect_sec_edgar.py   # pulls recent Waymo mentions from SEC EDGAR
 python scripts/collect_ca_dmv.py      # best-effort scrape of CA DMV permit page
 python scripts/collect_cpuc.py        # best-effort scrape of CPUC permits page
+python scripts/collect_owid_miles.py  # pulls the monthly CA driverless-miles time series
 ```
 
 Then serve the repo root and open the dashboard (browsers block `fetch()` on

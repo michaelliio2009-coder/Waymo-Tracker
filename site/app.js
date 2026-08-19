@@ -138,20 +138,150 @@ function renderSec(data) {
   }
 }
 
+function formatNumber(n) {
+  return new Intl.NumberFormat().format(Math.round(n));
+}
+
+function formatMonth(iso) {
+  try {
+    return new Date(iso + (iso.length <= 7 ? "-01" : "")).toLocaleDateString(undefined, {
+      year: "numeric", month: "short",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+// A dependency-free monthly line+area chart with a hover crosshair/tooltip.
+// points: [{date: "YYYY-MM" | ISO date, value: number}]
+function renderLineChart(container, points, { unit = "" } = {}) {
+  if (!points || points.length < 2) {
+    container.innerHTML = `<div class="empty-state">Not enough data points yet.</div>`;
+    return;
+  }
+
+  const width = 640;
+  const height = 200;
+  const padL = 8, padR = 8, padT = 12, padB = 22;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  const values = points.map((p) => p.value);
+  const minV = Math.min(0, ...values);
+  const maxV = Math.max(...values);
+  const range = maxV - minV || 1;
+
+  const x = (i) => padL + (i / (points.length - 1)) * plotW;
+  const y = (v) => padT + plotH - ((v - minV) / range) * plotH;
+
+  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
+  const areaPath = `${linePath} L${x(points.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L${x(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+  const gridLines = [0, 0.5, 1]
+    .map((f) => padT + plotH * f)
+    .map((gy) => `<line class="chart-grid-line" x1="${padL}" y1="${gy.toFixed(1)}" x2="${width - padR}" y2="${gy.toFixed(1)}" />`)
+    .join("");
+
+  const last = points[points.length - 1];
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Line chart">
+      ${gridLines}
+      <path class="chart-area" d="${areaPath}" />
+      <path class="chart-line" d="${linePath}" />
+      <circle class="chart-endpoint" cx="${x(points.length - 1).toFixed(1)}" cy="${y(last.value).toFixed(1)}" r="3.5" />
+      <line class="chart-crosshair" id="crosshair-${container.id}" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" />
+      <circle class="chart-hover-dot" id="hoverdot-${container.id}" r="4" />
+      <rect class="chart-hit-layer" x="0" y="0" width="${width}" height="${height}" />
+    </svg>
+    <div class="chart-tooltip" id="tooltip-${container.id}"></div>
+  `;
+
+  const svg = container.querySelector("svg");
+  const hitLayer = container.querySelector(".chart-hit-layer");
+  const crosshair = container.querySelector(`#crosshair-${container.id}`);
+  const hoverDot = container.querySelector(`#hoverdot-${container.id}`);
+  const tooltip = container.querySelector(`#tooltip-${container.id}`);
+
+  function pointerToChartX(evt) {
+    const rect = svg.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const relX = ((clientX - rect.left) / rect.width) * width;
+    let idx = Math.round(((relX - padL) / plotW) * (points.length - 1));
+    return Math.max(0, Math.min(points.length - 1, idx));
+  }
+
+  function showAt(idx) {
+    const p = points[idx];
+    const px = x(idx), py = y(p.value);
+    crosshair.setAttribute("x1", px.toFixed(1));
+    crosshair.setAttribute("x2", px.toFixed(1));
+    crosshair.style.opacity = 1;
+    hoverDot.setAttribute("cx", px.toFixed(1));
+    hoverDot.setAttribute("cy", py.toFixed(1));
+    hoverDot.style.opacity = 1;
+
+    const rect = svg.getBoundingClientRect();
+    const leftPct = (px / width) * 100;
+    const topPct = (py / height) * 100;
+    tooltip.style.left = `${(leftPct / 100) * rect.width}px`;
+    tooltip.style.top = `${(topPct / 100) * rect.height}px`;
+    tooltip.textContent = `${formatMonth(p.date)} · ${formatNumber(p.value)}${unit ? " " + unit : ""}`;
+    tooltip.style.opacity = 1;
+  }
+
+  function hide() {
+    crosshair.style.opacity = 0;
+    hoverDot.style.opacity = 0;
+    tooltip.style.opacity = 0;
+  }
+
+  hitLayer.addEventListener("mousemove", (e) => showAt(pointerToChartX(e)));
+  hitLayer.addEventListener("touchmove", (e) => showAt(pointerToChartX(e)));
+  hitLayer.addEventListener("mouseleave", hide);
+  hitLayer.addEventListener("touchend", hide);
+}
+
+function renderTrends(milesData, nhtsaData) {
+  const milesMeta = document.getElementById("miles-meta");
+  const milesChart = document.getElementById("miles-chart");
+  if (milesData?.series?.length) {
+    milesMeta.textContent = `Last run: ${fmtDate(milesData.last_run)} · ${milesData.series.length} months · source: CPUC via Our World in Data`;
+    renderLineChart(milesChart, milesData.series.map((s) => ({ date: s.date, value: s.miles })), { unit: "mi" });
+  } else {
+    milesMeta.textContent = "Not yet run · source: CPUC via Our World in Data";
+    milesChart.innerHTML = `<div class="empty-state">No data yet — run <code>scripts/collect_owid_miles.py</code> to populate this.</div>`;
+  }
+
+  const incMeta = document.getElementById("incidents-trend-meta");
+  const incChart = document.getElementById("incidents-chart");
+  const byMonth = nhtsaData?.by_month || {};
+  const monthEntries = Object.entries(byMonth).sort((a, b) => (a[0] > b[0] ? 1 : -1));
+  if (monthEntries.length) {
+    incMeta.textContent = `Last run: ${fmtDate(nhtsaData.last_run)} · ${monthEntries.length} months · source: NHTSA SGO`;
+    renderLineChart(incChart, monthEntries.map(([date, value]) => ({ date, value })), { unit: "incidents" });
+  } else {
+    incMeta.textContent = "Not yet run · source: NHTSA SGO";
+    incChart.innerHTML = `<div class="empty-state">No data yet — run <code>scripts/collect_nhtsa.py</code> to populate this.</div>`;
+  }
+}
+
 async function main() {
-  const [serviceAreas, regulatory, nhtsa, sec, dmv, cpuc] = await Promise.all([
+  const [serviceAreas, regulatory, nhtsa, sec, dmv, cpuc, miles] = await Promise.all([
     loadJSON("service_areas.json"),
     loadJSON("regulatory_filings.json"),
     loadJSON("nhtsa_incidents.json"),
     loadJSON("sec_mentions.json"),
     loadJSON("ca_dmv_permits.json"),
     loadJSON("cpuc_permits.json"),
+    loadJSON("ca_driverless_miles.json"),
   ]);
 
   renderServiceAreas(serviceAreas);
   renderRegulatory(regulatory);
   renderNhtsa(nhtsa);
   renderSec(sec);
+  renderTrends(miles, nhtsa);
 
   document.getElementById("kpi-areas").textContent = serviceAreas?.areas?.length ?? "—";
   document.getElementById("kpi-commercial").textContent = (

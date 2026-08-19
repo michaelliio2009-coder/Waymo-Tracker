@@ -41,6 +41,22 @@
     </section>
 
     <section>
+      <h2>Trends over time</h2>
+      <p class="subtitle">The two sources here have genuine month-over-month cadence — everything else in this dashboard is a point-in-time status snapshot.</p>
+      <div class="chart-block">
+        <div class="chart-title">CA driverless-taxi passenger-miles <span class="chart-unit">miles / month</span></div>
+        <p class="chart-meta" id="miles-meta">Loading…</p>
+        <div class="chart-wrap" id="miles-chart"></div>
+      </div>
+      <div class="chart-block">
+        <div class="chart-title">NHTSA-reported incidents <span class="chart-unit">count / month, Waymo-filtered</span></div>
+        <p class="chart-meta" id="incidents-trend-meta">Loading…</p>
+        <div class="chart-wrap" id="incidents-chart"></div>
+      </div>
+      <div class="source-note">CA miles: Our World in Data, sourced from CPUC filings (Waymo-only since Cruise's Oct 2023 suspension) — run <code>scripts/collect_owid_miles.py</code> to refresh. Incidents: NHTSA SGO 2021-01, federally mandated — run <code>scripts/collect_nhtsa.py</code> to refresh.</div>
+    </section>
+
+    <section>
       <h2>NHTSA-reported incidents by state</h2>
       <p class="subtitle" id="nhtsa-meta">Loading…</p>
       <div id="nhtsa-bars"></div>
